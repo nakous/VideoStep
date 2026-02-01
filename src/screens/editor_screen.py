@@ -16,7 +16,7 @@ import os
 from ..utils.constants import COLORS
 from ..core.project_manager import ProjectManager, MediaElement
 from ..core.exporter import VideoExporter
-from ..components.timeline_new import Timeline
+from ..components.timeline import Timeline
 from ..components.video_player import MediaPlayer
 
 
@@ -401,6 +401,8 @@ class EditorScreen(QWidget):
         self.timeline.element_deleted.connect(self._on_element_deleted)
         self.timeline.elements_reordered.connect(self._on_elements_reordered)
         self.timeline.seek_requested.connect(self._on_timeline_seek)
+        # Scrubbing: afficher la frame pendant le drag du curseur
+        self.timeline.cursor_position_changed.connect(self._on_timeline_scrub)
         
         self.exporter.progress.connect(self._on_export_progress)
         self.exporter.finished.connect(self._on_export_finished)
@@ -627,6 +629,14 @@ class EditorScreen(QWidget):
     def _on_timeline_seek(self, time_seconds: float):
         """Callback quand l'utilisateur clique/drag sur la timeline pour seek"""
         self.media_player.seek_to_global_position(time_seconds)
+    
+    def _on_timeline_scrub(self, time_seconds: float):
+        """Callback pour le scrubbing (afficher frame pendant drag du curseur)"""
+        # Met en pause si en lecture
+        if self.media_player.is_playing:
+            self.media_player._pause()
+        # Affiche la frame à cette position
+        self.media_player.scrub_to_position(time_seconds)
     
     def _on_playback_finished(self):
         """Callback quand la lecture de toute la timeline se termine"""
