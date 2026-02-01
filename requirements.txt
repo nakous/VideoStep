@@ -1,0 +1,16 @@
+# Interface graphique moderne
+PySide6>=6.6.0
+
+# Capture d'écran et enregistrement vidéo
+mss>=9.0.0
+opencv-python>=4.8.0
+numpy<2.0.0
+
+# Écoute des événements souris/clavier
+pynput>=1.7.6
+
+# Manipulation d'images (annotations)
+Pillow>=10.0.0
+
+# Raccourcis clavier globaux
+keyboard>=0.13.5
