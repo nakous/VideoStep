@@ -39,6 +39,7 @@ COLORS = {
     "background": "#1e1e1e",
     "surface": "#252526",
     "primary": "#007acc",
+    "primary_dark": "#005a9e",
     "secondary": "#3c3c3c",
     "text": "#ffffff",
     "text_secondary": "#cccccc",

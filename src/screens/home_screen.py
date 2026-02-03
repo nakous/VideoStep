@@ -1,19 +1,20 @@
 """
-Écran 0 - Accueil
+Écran 0 - Accueil avec menu header
 """
 
 from PySide6.QtWidgets import (
     QWidget, QVBoxLayout, QHBoxLayout, QPushButton, 
-    QLabel, QFileDialog, QSpacerItem, QSizePolicy
+    QLabel, QFileDialog, QSpacerItem, QSizePolicy, QFrame
 )
 from PySide6.QtCore import Signal, Qt
 from PySide6.QtGui import QFont
 
 from ..utils.constants import COLORS, WINDOW_TITLE
+from ..components.settings_dialog import SettingsDialog
 
 
 class HomeScreen(QWidget):
-    """Écran d'accueil avec choix Charger/Nouveau projet"""
+    """Écran d'accueil avec menu header et choix Charger/Nouveau projet"""
     
     # Signaux
     new_project_clicked = Signal()
@@ -26,7 +27,51 @@ class HomeScreen(QWidget):
     
     def _setup_ui(self):
         """Configure l'interface"""
-        layout = QVBoxLayout(self)
+        main_layout = QVBoxLayout(self)
+        main_layout.setContentsMargins(0, 0, 0, 0)
+        main_layout.setSpacing(0)
+        
+        # ===== MENU HEADER =====
+        header = QFrame()
+        header.setObjectName("menuHeader")
+        header_layout = QHBoxLayout(header)
+        header_layout.setContentsMargins(20, 10, 20, 10)
+        header_layout.setSpacing(15)
+        
+        # Logo/Titre app
+        app_title = QLabel("🎬 VideoStep")
+        app_title.setObjectName("appTitle")
+        app_title.setFont(QFont("Segoe UI", 12, QFont.Bold))
+        header_layout.addWidget(app_title)
+        
+        # Séparateur
+        header_layout.addSpacing(20)
+        
+        # Bouton Nouveau
+        self.btn_menu_new = QPushButton("📄 Nouveau")
+        self.btn_menu_new.setObjectName("menuBtn")
+        self.btn_menu_new.clicked.connect(self._on_new_clicked)
+        header_layout.addWidget(self.btn_menu_new)
+        
+        # Bouton Ouvrir
+        self.btn_menu_open = QPushButton("📂 Ouvrir")
+        self.btn_menu_open.setObjectName("menuBtn")
+        self.btn_menu_open.clicked.connect(self._on_load_clicked)
+        header_layout.addWidget(self.btn_menu_open)
+        
+        header_layout.addStretch()
+        
+        # Bouton Settings
+        self.btn_settings = QPushButton("⚙️ Paramètres")
+        self.btn_settings.setObjectName("menuBtn")
+        self.btn_settings.clicked.connect(self._on_settings_clicked)
+        header_layout.addWidget(self.btn_settings)
+        
+        main_layout.addWidget(header)
+        
+        # ===== CONTENU PRINCIPAL =====
+        content = QWidget()
+        layout = QVBoxLayout(content)
         layout.setContentsMargins(50, 50, 50, 50)
         layout.setSpacing(30)
         
@@ -86,12 +131,37 @@ class HomeScreen(QWidget):
         version.setAlignment(Qt.AlignCenter)
         version.setObjectName("version")
         layout.addWidget(version)
+        
+        main_layout.addWidget(content)
     
     def _apply_styles(self):
         """Applique les styles CSS"""
         self.setStyleSheet(f"""
             QWidget {{
                 background-color: {COLORS['background']};
+            }}
+            
+            #menuHeader {{
+                background-color: {COLORS['surface']};
+                border-bottom: 1px solid {COLORS['secondary']};
+            }}
+            
+            #appTitle {{
+                color: {COLORS['text']};
+            }}
+            
+            #menuBtn {{
+                background-color: transparent;
+                color: {COLORS['text_secondary']};
+                border: none;
+                border-radius: 5px;
+                padding: 8px 15px;
+                font-size: 12px;
+            }}
+            
+            #menuBtn:hover {{
+                background-color: {COLORS['secondary']};
+                color: {COLORS['text']};
             }}
             
             #title {{
@@ -132,6 +202,11 @@ class HomeScreen(QWidget):
                 background-color: {COLORS['primary']};
             }}
         """)
+    
+    def _on_settings_clicked(self):
+        """Ouvre le dialog des paramètres"""
+        dialog = SettingsDialog(self)
+        dialog.exec_()
     
     def _on_load_clicked(self):
         """Ouvre le dialogue de sélection de projet"""
